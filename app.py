@@ -11,6 +11,10 @@ from datetime import datetime, timedelta
 
 app = Flask(__name__)
 
+# ─── Data State ──────────────────────────────────────────────────
+
+SEARCH_HISTORY = ["Frisco", "Dallas", "London"]
+
 # ─── Simulated Weather Data Engine ───────────────────────────────
 
 CITIES = {
@@ -173,11 +177,27 @@ def index():
     return render_template("index.html")
 
 
+@app.route("/api/history")
+def get_history():
+    return jsonify({"history": SEARCH_HISTORY})
+
+@app.route("/api/history/clear", methods=["POST"])
+def clear_history():
+    SEARCH_HISTORY.clear()
+    return jsonify({"success": True})
+
+
 @app.route("/api/weather/<city>")
 def get_weather(city):
     city = city.replace("-", " ").title()
     if city not in CITIES:
         return jsonify({"error": f"City '{city}' not found"}), 404
+    
+    # Add to history if not present
+    if city in CITIES and city not in SEARCH_HISTORY:
+        SEARCH_HISTORY.insert(0, city)
+        if len(SEARCH_HISTORY) > 5:
+            SEARCH_HISTORY.pop()
     
     return jsonify({
         "current": generate_weather(city),

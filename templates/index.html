@@ -101,10 +101,11 @@
 
         /* ─── Cards ─── */
         .card {
-            background: var(--surface);
+            background: rgba(26, 39, 53, 0.7);
+            backdrop-filter: blur(10px);
             border-radius: var(--radius);
             padding: 24px;
-            border: 1px solid var(--border);
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
         .card h3 {
@@ -113,6 +114,29 @@
             letter-spacing: 1px;
             color: var(--text-dim);
             margin-bottom: 16px;
+        }
+
+        /* ─── Recent Searches ─── */
+        .history-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .history-item {
+            background: var(--surface-2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            border: 1px solid var(--border);
+            transition: all 0.2s;
+        }
+
+        .history-item:hover {
+            border-color: var(--accent);
+            color: var(--accent);
         }
 
         /* ─── Current Weather ─── */
@@ -458,7 +482,10 @@
         <div class="sidebar">
             <!-- City List -->
             <div class="card" id="citiesCard">
-                <h3>📍 Cities</h3>
+                <h3>📍 Recent Searches</h3>
+                <div class="history-list" id="historyListEl"></div>
+                <hr style="margin:16px 0;border:none;border-top:1px solid var(--border)">
+                <h3>🌍 Explore Cities</h3>
                 <ul class="city-list" id="cityListEl"></ul>
             </div>
 
@@ -534,6 +561,16 @@
             renderForecast(data.forecast);
             renderAQI(data.air_quality);
             renderSun(data.current);
+            loadHistory();
+        }
+
+        async function loadHistory() {
+            const res = await fetch("/api/history");
+            const data = await res.json();
+            const list = document.getElementById("historyListEl");
+            list.innerHTML = data.history.map(city => `
+            <div class="history-item" onclick="loadWeather('${city}')">${city}</div>
+        `).join("");
         }
 
         function renderCurrent(c) {
